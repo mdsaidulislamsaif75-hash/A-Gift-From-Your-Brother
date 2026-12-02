@@ -106,13 +106,11 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const currentTrack =
     tracks.find((t) => t.id === currentTrackId) ?? tracks[0];
 
-  // Cleanup audio and YT player on unmount
+  // Cleanup YT player on unmount
   useEffect(() => {
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
-        audioRef.current.src = '';
-        audioRef.current = null;
       }
       if (ytPlayerRef.current) {
         try {
@@ -148,18 +146,11 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
 
       setError(null);
 
-      if (!audioRef.current) {
-        const audio = new Audio();
-        audio.loop = true;
-        audio.preload = 'auto';
-        audioRef.current = audio;
-      }
-
       const audio = audioRef.current;
-      const targetSrc = new URL(track.audioUrl, window.location.href).href;
-      const isSameSrc = audio.src === targetSrc;
+      if (!audio) return;
 
-      if (isSameSrc && !audio.paused) {
+      const currentTrackAttr = audio.getAttribute('data-track-id');
+      if (currentTrackAttr === track.id && !audio.paused) {
         setIsLoading(false);
         setIsPlaying(true);
         setAwaitingFirstTap(false);
@@ -167,8 +158,10 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       }
 
       setIsLoading(true);
-      if (!isSameSrc) {
+      if (currentTrackAttr !== track.id) {
         audio.src = track.audioUrl;
+        audio.setAttribute('data-track-id', track.id);
+        audio.load();
       }
       audio.volume = volumeRef.current / 100;
 
@@ -348,7 +341,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // If browser blocked unmuted autoplay on entry, start automatically on the very first touch/click/key anywhere
+  // If browser blocked unmuted autoplay on entry, start automatically on the very first real tap/click/key anywhere
   useEffect(() => {
     if (!awaitingFirstTap || isPlaying || userPausedRef.current) return;
 
@@ -360,19 +353,25 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       ) {
         return;
       }
-      play();
+      if (currentTrack.type === 'audio') {
+        startHtmlAudio(currentTrack, { silentAutoplayAttempt: true });
+      } else {
+        play();
+      }
     };
 
-    window.addEventListener('pointerdown', unlock, { once: true, capture: true });
-    window.addEventListener('touchstart', unlock, { once: true, capture: true, passive: true });
-    window.addEventListener('keydown', unlock, { once: true, capture: true });
+    window.addEventListener('click', unlock, { capture: true });
+    window.addEventListener('touchend', unlock, { capture: true, passive: true });
+    window.addEventListener('pointerup', unlock, { capture: true });
+    window.addEventListener('keydown', unlock, { capture: true });
 
     return () => {
-      window.removeEventListener('pointerdown', unlock, { capture: true });
-      window.removeEventListener('touchstart', unlock, { capture: true });
+      window.removeEventListener('click', unlock, { capture: true });
+      window.removeEventListener('touchend', unlock, { capture: true });
+      window.removeEventListener('pointerup', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
     };
-  }, [awaitingFirstTap, isPlaying, play]);
+  }, [awaitingFirstTap, isPlaying, currentTrack, startHtmlAudio, play]);
 
   const setVolume = useCallback((val: number) => {
     const clamped = Math.max(0, Math.min(100, val));
@@ -449,6 +448,17 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         prevTrack,
       }}
     >
+      <audio
+        ref={audioRef}
+        src={currentTrack.type === 'audio' ? currentTrack.audioUrl : undefined}
+        data-track-id={currentTrack.type === 'audio' ? currentTrack.id : ''}
+        autoPlay
+        loop
+        playsInline
+        preload="auto"
+        className="hidden"
+        aria-hidden="true"
+      />
       <div
         id="yt-nasheed-host"
         className="sr-only pointer-events-none fixed -left-[9999px] -top-[9999px]"
