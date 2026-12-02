@@ -1,26 +1,29 @@
+import { memo } from 'react';
+
 const STARS = [
   { top: '8%', left: '12%', delay: '0s', size: 12 },
   { top: '14%', left: '84%', delay: '0.8s', size: 14 },
-  { top: '28%', left: '6%', delay: '1.6s', size: 10 },
   { top: '34%', left: '92%', delay: '0.4s', size: 11 },
   { top: '52%', left: '15%', delay: '2.1s', size: 9 },
-  { top: '62%', left: '88%', delay: '1.2s', size: 13 },
   { top: '78%', left: '9%', delay: '2.5s', size: 10 },
   { top: '86%', left: '82%', delay: '0.6s', size: 12 },
 ];
 
 const PETALS = [
-  { left: '7%', delay: '0s', duration: '14s' },
-  { left: '22%', delay: '3.2s', duration: '16s' },
-  { left: '44%', delay: '6.5s', duration: '13s' },
-  { left: '68%', delay: '2.0s', duration: '15s' },
-  { left: '86%', delay: '5.1s', duration: '17s' },
+  { left: '10%', delay: '0s', duration: '14s' },
+  { left: '36%', delay: '4.2s', duration: '16s' },
+  { left: '66%', delay: '2.0s', duration: '15s' },
+  { left: '88%', delay: '5.5s', duration: '17s' },
 ];
 
-export function FloatingDecorations({ dark = false }: { dark?: boolean }) {
+export const FloatingDecorations = memo(function FloatingDecorations({
+  dark = false,
+}: {
+  dark?: boolean;
+}) {
   return (
     <div
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 overflow-hidden contain-[layout_style_paint]"
       aria-hidden="true"
     >
       {STARS.map((star, idx) => (
@@ -65,4 +68,4 @@ export function FloatingDecorations({ dark = false }: { dark?: boolean }) {
       ))}
     </div>
   );
-}
+});

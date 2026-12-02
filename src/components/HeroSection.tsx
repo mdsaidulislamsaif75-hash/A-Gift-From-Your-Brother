@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Calendar,
@@ -39,7 +39,9 @@ function getDhakaCountdown(targetIso: string): TimeLeft {
   return { arrived: false, days, hours, minutes, seconds };
 }
 
-export function HeroSection() {
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const BirthdayCountdown = memo(function BirthdayCountdown() {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     getDhakaCountdown(birthdayConfig.targetDateIso)
   );
@@ -51,8 +53,54 @@ export function HeroSection() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    <div className="mt-7 w-full max-w-lg relative rounded-3xl bg-[#3D2546]/80 backdrop-blur-md border border-[#E8CA87]/65 p-5 sm:p-6 shadow-[0_14px_40px_rgba(45,20,55,0.45)]">
+      <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#49354F] border border-[#E8CA87] flex items-center justify-center shadow">
+        <Gift className="w-4 h-4 text-[#E8CA87]" />
+      </div>
 
+      {timeLeft.arrived ? (
+        <div className="py-4">
+          <p className="font-serif-display text-2xl sm:text-3xl font-bold text-[#E8CA87]">
+            {birthdayConfig.hero.arrivedMessage}
+          </p>
+          <p className="mt-1 font-bengali text-sm text-[#F7DCE8]">
+            শুভ জন্মদিন, আমার আদরের মাওয়া!
+          </p>
+        </div>
+      ) : (
+        <>
+          <p className="text-sm sm:text-base font-medium text-[#FFFAFC] mb-4">
+            {birthdayConfig.hero.countdownLabel}
+          </p>
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            {[
+              { label: 'Days', value: pad(timeLeft.days), Icon: Calendar },
+              { label: 'Hours', value: pad(timeLeft.hours), Icon: Clock },
+              { label: 'Minutes', value: pad(timeLeft.minutes), Icon: Timer },
+              { label: 'Seconds', value: pad(timeLeft.seconds), Icon: Zap },
+            ].map(({ label, value, Icon }) => (
+              <div
+                key={label}
+                className="rounded-2xl bg-[#FFFAFC]/10 border border-[#E8CA87]/35 py-3 px-1.5 flex flex-col items-center"
+              >
+                <Icon className="w-4 h-4 text-[#E8CA87] mb-1" />
+                <span className="text-2xl sm:text-3xl font-bold text-[#FFFAFC] tabular-nums leading-none">
+                  {value}
+                </span>
+                <span className="mt-1.5 text-[11px] sm:text-xs text-[#F7DCE8]/90">
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+});
+
+export function HeroSection() {
   const scrollToMemories = () => {
     document.getElementById('memories')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -141,49 +189,7 @@ export function HeroSection() {
           </p>
 
           {/* Countdown Box */}
-          <div className="mt-7 w-full max-w-lg relative rounded-3xl bg-[#3D2546]/80 backdrop-blur-md border border-[#E8CA87]/65 p-5 sm:p-6 shadow-[0_14px_40px_rgba(45,20,55,0.45)]">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#49354F] border border-[#E8CA87] flex items-center justify-center shadow">
-              <Gift className="w-4 h-4 text-[#E8CA87]" />
-            </div>
-
-            {timeLeft.arrived ? (
-              <div className="py-4">
-                <p className="font-serif-display text-2xl sm:text-3xl font-bold text-[#E8CA87]">
-                  {birthdayConfig.hero.arrivedMessage}
-                </p>
-                <p className="mt-1 font-bengali text-sm text-[#F7DCE8]">
-                  শুভ জন্মদিন, আমার আদরের মাওয়া!
-                </p>
-              </div>
-            ) : (
-              <>
-                <p className="text-sm sm:text-base font-medium text-[#FFFAFC] mb-4">
-                  {birthdayConfig.hero.countdownLabel}
-                </p>
-                <div className="grid grid-cols-4 gap-2 sm:gap-3">
-                  {[
-                    { label: 'Days', value: pad(timeLeft.days), Icon: Calendar },
-                    { label: 'Hours', value: pad(timeLeft.hours), Icon: Clock },
-                    { label: 'Minutes', value: pad(timeLeft.minutes), Icon: Timer },
-                    { label: 'Seconds', value: pad(timeLeft.seconds), Icon: Zap },
-                  ].map(({ label, value, Icon }) => (
-                    <div
-                      key={label}
-                      className="rounded-2xl bg-[#FFFAFC]/10 border border-[#E8CA87]/35 py-3 px-1.5 flex flex-col items-center"
-                    >
-                      <Icon className="w-4 h-4 text-[#E8CA87] mb-1" />
-                      <span className="text-2xl sm:text-3xl font-bold text-[#FFFAFC] tabular-nums leading-none">
-                        {value}
-                      </span>
-                      <span className="mt-1.5 text-[11px] sm:text-xs text-[#F7DCE8]/90">
-                        {label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          <BirthdayCountdown />
 
           {/* Stay Happy Brush Ribbon */}
           <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FFFAFC]/90 px-6 py-2 shadow-md border border-[#D6A0B5]/50">

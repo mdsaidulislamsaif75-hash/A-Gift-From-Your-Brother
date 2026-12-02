@@ -455,7 +455,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         autoPlay
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         className="hidden"
         aria-hidden="true"
       />

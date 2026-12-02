@@ -32,18 +32,49 @@ export function Navbar() {
     useAuthProgress();
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY + 140;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(NAV_ITEMS[i].id);
-        if (el && el.offsetTop <= scrollY) {
-          setActiveId(NAV_ITEMS[i].id);
-          break;
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+    );
+
+    const observed = new Set<HTMLElement>();
+    const attachSections = () => {
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          observer.observe(el);
         }
       }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    attachSections();
+
+    let mutationObserver: MutationObserver | undefined;
+    if (observed.size < NAV_ITEMS.length && typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(() => {
+        attachSections();
+        if (observed.size === NAV_ITEMS.length) {
+          mutationObserver?.disconnect();
+        }
+      });
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      mutationObserver?.disconnect();
+      observer.disconnect();
+    };
   }, []);
 
   const scrollToSection = (id: string) => {
