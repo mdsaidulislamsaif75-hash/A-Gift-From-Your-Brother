@@ -16,10 +16,10 @@ export function IntroScreen({ onOpenGift }: { onOpenGift: () => void }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.03 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.5 }}
       className="relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-between px-4 py-8 sm:py-12 text-center bg-gradient-to-b from-[#3B2246] via-[#7A4B7C] to-[#F4CFE0]"
     >
       {/* Twinkling stars & drifting petals */}

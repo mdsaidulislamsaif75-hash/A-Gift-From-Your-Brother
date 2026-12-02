@@ -92,8 +92,13 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
   progressRef.current = progress;
 
   const ensureUserProfile = useCallback(async (u: User) => {
+    if (!db) {
+      setProfileReady(true);
+      return;
+    }
+    const firestore = db;
     const userPath = `users/${u.uid}`;
-    const userRef = doc(db, 'users', u.uid);
+    const userRef = doc(firestore, 'users', u.uid);
     try {
       const snap = await getDoc(userRef);
       const safeDisplayName =
@@ -113,7 +118,7 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
         await setDoc(userRef, profilePayload);
       }
 
-      const progressRefDoc = doc(db, 'users', u.uid, 'progress', 'main');
+      const progressRefDoc = doc(firestore, 'users', u.uid, 'progress', 'main');
       const progressSnap = await getDoc(progressRefDoc);
       if (!progressSnap.exists()) {
         const current = progressRef.current;
@@ -134,6 +139,10 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
   }, []);
 
   useEffect(() => {
+    if (!auth) {
+      setAuthReady(true);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
@@ -152,10 +161,11 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
   }, [ensureUserProfile]);
 
   useEffect(() => {
-    if (!authReady || !user || !profileReady) return;
+    if (!authReady || !user || !profileReady || !db) return;
 
+    const firestore = db;
     const progressPath = `users/${user.uid}/progress/main`;
-    const progressRefDoc = doc(db, 'users', user.uid, 'progress', 'main');
+    const progressRefDoc = doc(firestore, 'users', user.uid, 'progress', 'main');
     const unsubProgress = onSnapshot(
       progressRefDoc,
       (snap) => {
@@ -189,7 +199,7 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
 
     const wishesPath = `users/${user.uid}/wishes`;
     const wishesQuery = query(
-      collection(db, 'users', user.uid, 'wishes'),
+      collection(firestore, 'users', user.uid, 'wishes'),
       where('uid', '==', user.uid)
     );
     const unsubWishes = onSnapshot(
@@ -220,7 +230,7 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
 
   const persistProgress = useCallback(
     async (next: ProgressState) => {
-      if (!user || !profileReady) return;
+      if (!user || !profileReady || !db) return;
       const path = `users/${user.uid}/progress/main`;
       try {
         const progressRefDoc = doc(db, 'users', user.uid, 'progress', 'main');
@@ -241,6 +251,10 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
   );
 
   const signInWithGoogle = useCallback(async () => {
+    if (!auth || !googleProvider) {
+      setAuthError('Firebase Authentication is not configured for this environment.');
+      return;
+    }
     setAuthError(null);
     setSigningIn(true);
     try {
@@ -274,7 +288,9 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
   const signOut = useCallback(async () => {
     setAuthError(null);
     setProfileReady(false);
-    await firebaseSignOut(auth);
+    if (auth) {
+      await firebaseSignOut(auth);
+    }
   }, []);
 
   const markEnvelopeOpened = useCallback(
@@ -333,7 +349,7 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
 
   const saveWishNote = useCallback(
     async (wishText: string, category: WishCategory): Promise<boolean> => {
-      if (!user) return false;
+      if (!user || !db) return false;
       const trimmed = wishText.trim().slice(0, 500);
       if (!trimmed) return false;
       const wishesPath = `users/${user.uid}/wishes`;
@@ -354,7 +370,7 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
 
   const deleteWishNote = useCallback(
     async (wishId: string) => {
-      if (!user) return;
+      if (!user || !db) return;
       const path = `users/${user.uid}/wishes/${wishId}`;
       try {
         await deleteDoc(doc(db, 'users', user.uid, 'wishes', wishId));
