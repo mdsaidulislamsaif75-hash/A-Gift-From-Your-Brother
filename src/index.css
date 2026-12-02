@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --breakpoint-xs: 24rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+    background-color: #FFFAFC;
+    color: #49354F;
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-bengali {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Gentle starry & petal animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+@keyframes twinkleStar {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-10vh) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(105vh) translateX(28px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes candleFlicker {
+  0%, 100% {
+    transform: scale(1) skewX(0deg);
+    opacity: 0.95;
+  }
+  33% {
+    transform: scale(1.06, 1.12) skewX(-2deg);
+    opacity: 1;
+  }
+  66% {
+    transform: scale(0.95, 1.04) skewX(2deg);
+    opacity: 0.9;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkleStar 3.4s ease-in-out infinite;
+}
+
+.animate-petal {
+  animation: petalFall 13s linear infinite;
+}
+
+.animate-candle {
+  animation: candleFlicker 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-slow,
+  .animate-twinkle,
+  .animate-petal,
+  .animate-candle {
+    animation: none !important;
+  }
+}
+
+/* Custom pastel range slider */
+input[type='range'].nasheed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(247, 220, 232, 0.28);
+  height: 5px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type='range'].nasheed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFFAFC;
+  border: 2px solid #D6A0B5;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(247, 220, 232, 0.75);
+}
+
+input[type='range'].nasheed-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFFAFC;
+  border: 2px solid #D6A0B5;
+  cursor: pointer;
+}

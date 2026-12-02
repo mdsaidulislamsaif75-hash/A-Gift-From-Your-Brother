@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing display metadata without exposing PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name of the user.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "BirthdayProgress": {
+      "title": "BirthdayProgress",
+      "description": "Persisted interactive state for Mawa's birthday gift experience.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "openedEnvelopes": {
+          "type": "array",
+          "description": "List of opened envelope IDs (max 10)."
+        },
+        "likedTraits": {
+          "type": "array",
+          "description": "List of hearted special trait IDs (max 10)."
+        },
+        "wishMade": {
+          "type": "boolean",
+          "description": "Whether the birthday wish candle step was activated."
+        },
+        "cakeCut": {
+          "type": "boolean",
+          "description": "Whether the birthday cake has been cut."
+        },
+        "giftOpened": {
+          "type": "boolean",
+          "description": "Whether the secret gift box was opened."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "openedEnvelopes", "likedTraits", "wishMade", "cakeCut", "giftOpened", "updatedAt"]
+    },
+    "BirthdayWish": {
+      "title": "BirthdayWish",
+      "description": "A personal birthday wish or dua note saved by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wishText": {
+          "type": "string",
+          "description": "The saved birthday wish or reflection text.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cake_wish", "dua_note", "memory_note"],
+          "description": "Category of the saved note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["uid", "wishText", "category", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only user profile documents."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": {
+        "$ref": "#/entities/BirthdayProgress"
+      },
+      "description": "Owner-only interactive gift progress document (e.g. 'main')."
+    },
+    "/users/{userId}/wishes/{wishId}": {
+      "schema": {
+        "$ref": "#/entities/BirthdayWish"
+      },
+      "description": "Owner-only saved birthday wishes and dua reflections."
+    }
+  }
+}

@@ -1,0 +1,158 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitive Security Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'mdsaidulislamsaif75@gmail.com';
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBirthdayProgress(data, userId) {
+      return data.keys().hasAll(['uid', 'openedEnvelopes', 'likedTraits', 'wishMade', 'cakeCut', 'giftOpened', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'openedEnvelopes', 'likedTraits', 'wishMade', 'cakeCut', 'giftOpened', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.openedEnvelopes is list
+        && data.openedEnvelopes.size() <= 10
+        && (data.openedEnvelopes.size() == 0 || (data.openedEnvelopes[0] is string && data.openedEnvelopes[0].size() <= 64))
+        && data.likedTraits is list
+        && data.likedTraits.size() <= 10
+        && (data.likedTraits.size() == 0 || (data.likedTraits[0] is string && data.likedTraits[0].size() <= 64))
+        && data.wishMade is bool
+        && data.cakeCut is bool
+        && data.giftOpened is bool
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBirthdayWish(data, userId) {
+      return data.keys().hasAll(['uid', 'wishText', 'category', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'wishText', 'category', 'createdAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.wishText is string
+        && data.wishText.size() >= 1
+        && data.wishText.size() <= 500
+        && data.category is string
+        && data.category in ['cake_wish', 'dua_note', 'memory_note']
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+
+      match /progress/{progressId} {
+        allow get: if isValidId(userId)
+          && isValidId(progressId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(progressId)
+          && isOwner(userId)
+          && isValidBirthdayProgress(incoming(), userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(progressId)
+          && isValidBirthdayProgress(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().uid == existing().uid
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['openedEnvelopes', 'likedTraits', 'wishMade', 'cakeCut', 'giftOpened', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      match /wishes/{wishId} {
+        allow get: if isValidId(userId)
+          && isValidId(wishId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(wishId)
+          && isOwner(userId)
+          && isValidBirthdayWish(incoming(), userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(wishId)
+          && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}
