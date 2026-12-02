@@ -39,6 +39,9 @@ export interface NasheedTrack {
   youtubeId?: string;
 }
 
+const resolveAssetUrl = (path: string) =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export const birthdayConfig = {
   siteTitle: 'A Gift From Your Brother',
   recipientName: 'Jannatul Mawa Bushra',
@@ -50,12 +53,12 @@ export const birthdayConfig = {
   timezone: 'Asia/Dhaka',
 
   artwork: {
-    introGiftScene: '/src/assets/images/intro_gift_scene_1796226618146.jpg',
-    heroPrincess: '/src/assets/images/hero_mawa_princess_1796226618169.jpg',
-    teddyHeart: '/src/assets/images/cute_teddy_heart_1796226617775.jpg',
-    brotherSisterSunset: '/src/assets/images/brother_sister_sunset_1796226619610.jpg',
-    islamicDuaBackdrop: '/src/assets/images/islamic_dua_backdrop_1796226620233.jpg',
-    secretGiftBox: '/src/assets/images/secret_purple_giftbox_1796226622238.jpg',
+    introGiftScene: resolveAssetUrl('src/assets/images/intro_gift_scene_1796226618146.jpg'),
+    heroPrincess: resolveAssetUrl('src/assets/images/hero_mawa_princess_1796226618169.jpg'),
+    teddyHeart: resolveAssetUrl('src/assets/images/cute_teddy_heart_1796226617775.jpg'),
+    brotherSisterSunset: resolveAssetUrl('src/assets/images/brother_sister_sunset_1796226619610.jpg'),
+    islamicDuaBackdrop: resolveAssetUrl('src/assets/images/islamic_dua_backdrop_1796226620233.jpg'),
+    secretGiftBox: resolveAssetUrl('src/assets/images/secret_purple_giftbox_1796226622238.jpg'),
   },
 
   intro: {
@@ -324,8 +327,9 @@ export const birthdayConfig = {
         title: 'Ya Taiba',
         artist: 'Ayisha Abdul Basith',
         type: 'audio',
-        audioUrl:
-          '/assets/aistudio/Ya_Taiba___Ayisha_Abdul_Basith__Official_Video___DObcUOFLsGI__4f60cbab.mp3',
+        audioUrl: resolveAssetUrl(
+          'assets/aistudio/Ya_Taiba___Ayisha_Abdul_Basith__Official_Video___DObcUOFLsGI__4f60cbab.mp3'
+        ),
       },
       {
         id: 'ya-taiba-yt',

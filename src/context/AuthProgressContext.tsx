@@ -255,6 +255,10 @@ export function AuthProgressProvider({ children }: { children: React.ReactNode }
         code === 'auth/cancelled-popup-request'
       ) {
         setAuthError('Sign-in popup was closed before completing.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          'Add this website domain to Firebase Console -> Authentication -> Settings -> Authorized domains to enable Google Sign-In here.'
+        );
       } else {
         setAuthError(
           err instanceof Error
