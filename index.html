@@ -41,6 +41,44 @@
         </p>
       </div>
     </div>
+    <script>
+      (function () {
+        function showBootFallback(detail) {
+          if (window.__APP_MOUNTED__) return;
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#3B2246 0%,#7A4B7C 55%,#F4CFE0 100%);color:#49354F;font-family:system-ui,-apple-system,sans-serif;padding:24px;">' +
+            '<div style="max-width:420px;width:100%;background:rgba(255,250,252,0.95);border:1px solid rgba(214,160,181,0.5);border-radius:24px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(40,15,48,0.35);">' +
+            '<h2 style="margin:0 0 10px;font-size:22px;color:#49354F;">A Moment Please</h2>' +
+            '<p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:rgba(73,53,79,0.85);">' +
+            detail +
+            '</p>' +
+            '<button onclick="window.location.reload()" style="padding:10px 24px;border-radius:9999px;border:none;background:#49354F;color:#FFFAFC;font-size:14px;font-weight:600;cursor:pointer;">Reload Page</button>' +
+            '</div></div>';
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (window.__APP_MOUNTED__) return;
+            var target = e && e.target;
+            if (target && target.tagName === 'SCRIPT') {
+              var src = target.getAttribute('src') || '';
+              if (src.indexOf('/src/main.tsx') !== -1) {
+                showBootFallback(
+                  'This site needs the built production bundle. In GitHub repository Settings → Pages → Source, select "GitHub Actions" and re-run the deploy workflow.'
+                );
+              } else {
+                showBootFallback('Unable to load application scripts. Please reload the page.');
+              }
+            } else {
+              showBootFallback('Something interrupted loading this gift. Please reload the page.');
+            }
+          },
+          true
+        );
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
